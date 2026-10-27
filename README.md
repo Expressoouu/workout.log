@@ -1,6 +1,6 @@
 # workout.log
 
-A small, fast workout tracker you can install on your phone. Pick a schedule for the day (or build one on the go), tick sets off as you lift, and watch your progress over time. Everything is stored on your device, so it works offline and needs no account or server.
+A small, fast workout tracker you can install on your phone. Pick a schedule for the day (or build one on the go), tick sets off as you lift, and watch your progress over time. Everything is stored on your device, so it works offline and needs no account or server. Optional sign-in syncs it across your devices.
 
 <p align="center">
   <img src="screenshots/iphone-17-pro-max/02-today-workout-dark.png" width="220" alt="Today: a workout in progress">
@@ -23,6 +23,7 @@ A small, fast workout tracker you can install on your phone. Pick a schedule for
 - **Light and dark mode** that follows your device, with a monospace look built on [shadcn/ui](https://ui.shadcn.com).
 - **Responsive.** Bottom tab bar on phones; tabs move to the header with multi-column layouts on tablets and desktops.
 - **Backup.** Export and import all data as JSON.
+- **Optional sync.** Sign in on the Exercises tab to sync across devices with [Dexie Cloud](https://dexie.org/cloud/) (off unless configured, see below).
 
 ## Screenshots
 
@@ -43,7 +44,7 @@ Captured at iPhone 17 Pro Max size (1320 × 2868) with demo data loaded. All 24 
 ## How it's built
 
 - [Next.js](https://nextjs.org) (App Router) as a **static export**: `npm run build` produces plain files in `out/` that any static host can serve.
-- Data in the browser's **IndexedDB** (no backend). The exercise library and starter schedules are seeded once per device through database versions (`lib/db.js`).
+- Data in the browser's **IndexedDB** via [Dexie](https://dexie.org), with string (UUID) ids. The exercise library and starter schedules are seeded once per device with fixed ids (`lib/defaults.js`, `lib/migrate.js`). Sync is optional through `dexie-cloud-addon`.
 - [shadcn/ui](https://ui.shadcn.com) components (Radix + Tailwind CSS v4), [Recharts](https://recharts.org) charts via shadcn's chart component, JetBrains Mono font, [Phosphor](https://phosphoricons.com) icons.
 - A small service worker precaches the whole build (`scripts/precache.js` lists the files) for offline use.
 - Stats, demo-data generation and swipe detection are plain functions with unit tests (`node --test`).
@@ -51,7 +52,7 @@ Captured at iPhone 17 Pro Max size (1320 × 2868) with demo data loaded. All 24 
 ```
 app/          page frame, layout, theme
 components/   screens (today, schedules, exercises, progress) and shadcn/ui
-lib/          db.js (IndexedDB), stats.js, demo.js, exercise-library.js, my-schedules.js
+lib/          db.js (Dexie), migrate.js, defaults.js, stats.js, demo.js, exercise-library.js, my-schedules.js
 public/       manifest, icon, service worker
 scripts/      build-time precache list
 ```
@@ -73,7 +74,19 @@ npm start        # serve out/ locally
 
 Serve it from the root of a domain: the service worker and manifest use `/` paths. Installing and offline mode need HTTPS (or `localhost`).
 
+## Sync (optional)
+
+Without configuration the app is local-only. To enable sync:
+
+```sh
+npx dexie-cloud create                              # prints your database URL
+echo 'NEXT_PUBLIC_DEXIE_CLOUD_URL=<url>' >> .env.local   # also set it in your host's build env
+npx dexie-cloud whitelist http://localhost:3000     # and your production URL
+```
+
+Never commit `dexie-cloud.key` (admin secret, gitignored). Export a backup first. On other devices, clear site data before the first sign-in so they don't migrate their own old local copy and create duplicates.
+
 ## Notes
 
-- Data lives only on the device that logged it. Use **Exercises → Backup → Export** regularly.
-- `lib/my-schedules.js` holds the starter schedules loaded on first run. Edit it to change what new installs start with (raise the database version in `lib/db.js` to re-seed existing devices).
+- Without sync, data lives only on the device that logged it. Use **Exercises → Backup → Export** regularly.
+- `lib/my-schedules.js` holds the starter schedules loaded on first run. Edit it to change what new installs start with (existing devices are not re-seeded).

@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Confirm } from '@/components/confirm';
 import { exGroups } from '@/components/exercise-picker';
 import { LastLifts } from '@/components/last-lifts';
+import { SyncCard } from '@/components/sync-card';
 import * as db from '@/lib/db';
 import { demoSessions } from '@/lib/demo';
 import { addDays, today } from '@/lib/use-data';
@@ -28,9 +29,23 @@ export function Exercises({ data, save, remove, reload }) {
     setName('');
   };
 
+  // Web apps can't write to a fixed folder: use the save dialog (remembers the last folder), else the share sheet (iOS: "Save to Files"), else a plain download.
   const exportData = async () => {
+    const name = `workouts-${today()}.json`;
     const blob = new Blob([JSON.stringify(await db.exportAll(), null, 2)], { type: 'application/json' });
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `workouts-${today()}.json` });
+    try {
+      if (window.showSaveFilePicker) {
+        const handle = await window.showSaveFilePicker({ suggestedName: name, id: 'workout-backups', types: [{ accept: { 'application/json': ['.json'] } }] });
+        const w = await handle.createWritable();
+        await w.write(blob);
+        return await w.close();
+      }
+      const file = new File([blob], name, { type: 'application/json' });
+      if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file] });
+    } catch (e) {
+      if (e.name === 'AbortError') return; // user cancelled
+    }
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
     a.click();
     URL.revokeObjectURL(a.href);
   };
@@ -55,7 +70,7 @@ export function Exercises({ data, save, remove, reload }) {
       templates: data.templates, exercises: data.exercises, endDate: today(),
       takenDates: new Set(data.sessions.map((x) => x.date)),
     });
-    for (const x of list) await db.put('sessions', x);
+    for (const x of list) await db.put('sessions', { ...x, id: db.newId() });
     await reload();
     setBusy(false);
     toast.success(`Added ${list.length} demo workouts`);
@@ -129,7 +144,7 @@ export function Exercises({ data, save, remove, reload }) {
         <Card size="sm">
           <CardHeader>
             <CardTitle>Backup</CardTitle>
-            <CardDescription>Data lives only on this device. Export regularly.</CardDescription>
+            <CardDescription>Data lives on this device{db.syncEnabled ? ' (and syncs if you sign in)' : ''}. Export regularly.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={exportData}><DownloadSimpleIcon />Export</Button>
@@ -143,6 +158,8 @@ export function Exercises({ data, save, remove, reload }) {
             )}
           </CardContent>
         </Card>
+
+        {db.syncEnabled && <SyncCard />}
 
         <Card size="sm">
           <CardHeader>

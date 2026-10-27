@@ -3,3 +3,5 @@ node_modules
 out
 .next-dev
 .claude
+dexie-cloud.key
+.env*.local
