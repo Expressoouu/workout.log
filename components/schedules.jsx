@@ -6,6 +6,7 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Confirm } from '@/components/confirm';
+import { PageHead } from '@/components/page-head';
 import { ExercisePicker } from '@/components/exercise-picker';
 
 const num = (v) => (v === '' ? '' : Number(v));
@@ -21,7 +22,7 @@ export function Schedules({ data, save, remove }) {
       setEditing(null);
     };
     return (
-      <Card className="w-full max-w-2xl">
+      <Card className="w-full max-w-2xl md:mx-auto">
         <CardHeader>
           <CardTitle>{editing.id ? 'Edit schedule' : 'New schedule'}</CardTitle>
         </CardHeader>
@@ -30,7 +31,7 @@ export function Schedules({ data, save, remove }) {
             <Label htmlFor="tpl-name">Name</Label>
             <Input id="tpl-name" placeholder="e.g. Push day" value={editing.name} onChange={(e) => set((t) => { t.name = e.target.value; })} />
           </div>
-          <div className="grid grid-cols-[1fr_1fr_1fr_1.5rem] gap-2 text-[10px] tracking-widest text-muted-foreground uppercase sm:grid-cols-[1fr_3rem_3rem_3.5rem_1.5rem]">
+          <div className="grid grid-cols-[1fr_1fr_1fr_1.5rem] gap-2 label sm:grid-cols-[1fr_3rem_3rem_3.5rem_1.5rem]">
             <span className="hidden sm:block">Exercise</span><span>Sets</span><span>Reps</span><span>Kg</span><span />
           </div>
           {editing.items.map((it, i) => (
@@ -60,32 +61,37 @@ export function Schedules({ data, save, remove }) {
   }
 
   return (
-    <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="flex flex-col gap-8">
+      <PageHead label={`Index · ${data.templates.length}`} title="Schedules">
+        <Button size="lg" className="mt-5" onClick={() => setEditing({ name: '', items: [] })}><PlusIcon />New schedule</Button>
+      </PageHead>
+      {data.templates.length === 0 && <p className="lede">No schedules yet.</p>}
+    <div className="grid items-start gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {data.templates.map((t) => (
-        <Card key={t.id} size="sm" className="border-t-2 border-t-chart-1">
+        <Card key={t.id} size="sm">
           <CardHeader>
             <CardTitle>{t.name}</CardTitle>
             <CardDescription>{t.items.length} exercises</CardDescription>
             <CardAction className="flex gap-1">
-              <Button variant="ghost" size="icon-sm" className="text-chart-1" aria-label={`Edit ${t.name}`} onClick={() => setEditing(structuredClone(t))}><PencilSimpleIcon /></Button>
+              <Button variant="ghost" size="icon-sm" aria-label={`Edit ${t.name}`} onClick={() => setEditing(structuredClone(t))}><PencilSimpleIcon /></Button>
               <Confirm title={`Delete “${t.name}”?`} description="Past workouts are kept." onConfirm={() => remove('templates', t.id)}>
                 <Button variant="ghost" size="icon-sm" aria-label={`Delete ${t.name}`}><TrashIcon /></Button>
               </Confirm>
             </CardAction>
           </CardHeader>
           <CardContent>
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col">
               {t.items.map((it, i) => (
-                <li key={i} className="flex justify-between gap-2 text-xs">
+                <li key={i} className="flex justify-between gap-2 border-b py-2 text-sm">
                   <span className="truncate">{exName(it.exerciseId)}</span>
-                  <span className="shrink-0 text-chart-1 tabular-nums">{it.sets}×{it.reps}{it.weight ? ` @ ${it.weight}kg` : ''}</span>
+                  <span className="shrink-0 font-mono tabular-nums">{it.sets}×{it.reps}{it.weight ? ` @ ${it.weight}kg` : ''}</span>
                 </li>
               ))}
             </ul>
           </CardContent>
         </Card>
       ))}
-      <Button variant="outline" size="lg" className="h-full min-h-12 border-dashed" onClick={() => setEditing({ name: '', items: [] })}><PlusIcon />New schedule</Button>
+    </div>
     </div>
   );
 }

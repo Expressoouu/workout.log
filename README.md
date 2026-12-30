@@ -20,7 +20,7 @@ A small, fast workout tracker you can install on your phone. Pick a schedule for
 - **Progress charts.** Top set and volume per exercise over time, weekly volume, and lifetime totals. Only sets you ticked count.
 - **Demo data.** Load five weeks of sample workouts to preview the charts, and remove them again without touching real data.
 - **Installable PWA.** Install prompt on Android and desktop, Add to Home Screen hint on iOS, offline after the first visit.
-- **Light and dark mode** that follows your device, with a monospace look built on [shadcn/ui](https://ui.shadcn.com).
+- **Light and dark mode** that follows your device, in the Ancora Swiss style (ruled sections, one red), built on [shadcn/ui](https://ui.shadcn.com).
 - **Responsive.** Bottom tab bar on phones; tabs move to the header with multi-column layouts on tablets and desktops.
 - **Backup.** Export and import all data as JSON.
 - **Optional sync.** Sign in on the Exercises tab to sync across devices with [Dexie Cloud](https://dexie.org/cloud/) (off unless configured, see below).

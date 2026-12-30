@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { BarbellIcon, CalendarCheckIcon, ChartLineUpIcon, ListChecksIcon } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 import { useData } from '@/lib/use-data';
 import { InstallBanner } from '@/components/install-banner';
@@ -11,10 +10,10 @@ import { Exercises } from '@/components/exercises';
 import { Progress } from '@/components/progress';
 
 const TABS = [
-  { id: 'today', label: 'Today', icon: CalendarCheckIcon, View: Today },
-  { id: 'schedules', label: 'Schedules', icon: ListChecksIcon, View: Schedules },
-  { id: 'exercises', label: 'Exercises', icon: BarbellIcon, View: Exercises },
-  { id: 'progress', label: 'Progress', icon: ChartLineUpIcon, View: Progress },
+  { id: 'today', label: 'Today', View: Today },
+  { id: 'schedules', label: 'Schedules', View: Schedules },
+  { id: 'exercises', label: 'Exercises', View: Exercises },
+  { id: 'progress', label: 'Progress', View: Progress },
 ];
 
 export default function Page() {
@@ -28,26 +27,21 @@ export default function Page() {
   const current = TABS.find((t) => t.id === tab);
 
   return (
-    <div className="flex min-h-dvh flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-8">
-      <header className="sticky top-0 z-10 border-b bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 md:px-6">
-          <h1 className="py-3 text-sm font-semibold tracking-tight">
-            workout<span className="text-chart-1">.</span>log
-            <span className="ml-2 text-muted-foreground md:hidden">/ {current.label.toLowerCase()}</span>
+    <div className="flex min-h-dvh flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-12">
+      <header className="sticky top-0 z-10 border-b bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <div className="mx-auto flex max-w-[1680px] items-center gap-8 px-4 md:px-12">
+          <h1 className="py-3 text-base font-bold tracking-tight">
+            workout<span className="text-accent-ink">.</span>log
           </h1>
           {/* Desktop/tablet: tabs live in the header. */}
-          <nav className="hidden flex-1 gap-1 md:flex">
-            {TABS.map(({ id, label, icon: Icon }) => (
+          <nav className="hidden flex-1 gap-6 md:flex">
+            {TABS.map(({ id, label }) => (
               <button
                 key={id}
                 onClick={() => setTab(id)}
                 aria-current={tab === id ? 'page' : undefined}
-                className={cn(
-                  'relative flex items-center gap-2 px-3 py-3.5 text-xs text-muted-foreground transition-colors hover:text-foreground',
-                  tab === id && 'text-chart-1 after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:bg-chart-1',
-                )}
+                className={cn('label border-b-[3px] border-transparent pt-5 pb-4 hover:text-foreground', tab === id && 'border-primary text-foreground')}
               >
-                <Icon className="size-4" weight={tab === id ? 'fill' : 'regular'} />
                 {label}
               </button>
             ))}
@@ -56,25 +50,21 @@ export default function Page() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 p-4 md:p-6">
+      <main className="mx-auto flex w-full max-w-[1680px] flex-1 flex-col gap-6 p-4 md:px-12 md:py-10">
         <InstallBanner />
-        {store.data ? <current.View {...store} /> : <p className="text-xs text-muted-foreground">Loading…</p>}
+        {store.data ? <current.View {...store} /> : <p className="label animate-pulse">Loading…</p>}
       </main>
 
       {/* Phone: bottom tab bar. */}
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t bg-background/80 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-10 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <div className="mx-auto grid max-w-xl grid-cols-4">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               onClick={() => setTab(id)}
               aria-current={tab === id ? 'page' : undefined}
-              className={cn(
-                'relative flex flex-col items-center gap-1 py-2.5 text-[10px] tracking-widest text-muted-foreground uppercase transition-colors hover:text-foreground',
-                tab === id && 'text-chart-1 before:absolute before:inset-x-6 before:top-0 before:h-0.5 before:bg-chart-1',
-              )}
+              className={cn('label border-t-[3px] border-transparent pt-3.5 pb-4', tab === id && 'border-primary text-foreground')}
             >
-              <Icon className="size-5" weight={tab === id ? 'fill' : 'regular'} />
               {label}
             </button>
           ))}

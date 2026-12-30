@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Confirm } from '@/components/confirm';
 import { exGroups } from '@/components/exercise-picker';
 import { LastLifts } from '@/components/last-lifts';
+import { PageHead } from '@/components/page-head';
 import { SyncCard } from '@/components/sync-card';
 import * as db from '@/lib/db';
 import { demoSessions } from '@/lib/demo';
@@ -97,8 +98,9 @@ export function Exercises({ data, save, remove, reload }) {
     .filter(([, list]) => list.length);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-2 md:grid-cols-2">
+    <div className="flex flex-col gap-8">
+      <PageHead label={`Index · ${data.exercises.length}`} title="Exercises" />
+      <div className="grid gap-2 md:grid-cols-2 md:gap-6">
         <form onSubmit={add} className="flex gap-2">
           <Input placeholder="New exercise…" value={name} onChange={(e) => setName(e.target.value)} />
           <Button type="submit" aria-label="Add exercise"><PlusIcon />Add</Button>
@@ -110,16 +112,16 @@ export function Exercises({ data, save, remove, reload }) {
         </div>
       </div>
 
-      <div className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid items-start gap-x-6 border-t-2 border-foreground md:grid-cols-2 lg:grid-cols-3">
         {groups.map(([group, list]) => (
           // While searching, every group with matches is open.
           <Collapsible key={group} open={!!query || openGroups.has(group)} onOpenChange={(o) => toggleGroup(group, o)}>
-            <CollapsibleTrigger className="group flex w-full items-center gap-2 border bg-card px-3 py-2.5 text-xs transition-colors hover:bg-muted/50">
+            <CollapsibleTrigger className="group flex w-full items-center gap-2 border-b py-4 text-lg transition-colors hover:bg-muted">
               <CaretRightIcon className="size-3.5 text-muted-foreground transition-transform group-data-[state=open]:rotate-90" />
               <span className="flex-1 text-left font-medium">{group}</span>
-              <span className="text-muted-foreground tabular-nums">{list.length}</span>
+              <span className="label">{list.length}</span>
             </CollapsibleTrigger>
-            <CollapsibleContent className="divide-y border border-t-0">
+            <CollapsibleContent className="divide-y border-b pl-5">
               {list.map((e) => (
                 <div key={`${e.id}:${e.name}`} className="flex items-center gap-1 pr-1">
                   <Input
@@ -140,7 +142,7 @@ export function Exercises({ data, save, remove, reload }) {
       </div>
       {groups.length === 0 && <p className="text-xs text-muted-foreground">No matches.</p>}
 
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="grid items-start gap-x-6 gap-y-10 md:grid-cols-2">
         <Card size="sm">
           <CardHeader>
             <CardTitle>Backup</CardTitle>

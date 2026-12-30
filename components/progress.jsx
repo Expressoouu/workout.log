@@ -5,6 +5,7 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from 'rec
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { PageHead } from '@/components/page-head';
 import { ExercisePicker } from '@/components/exercise-picker';
 import { doneCount, exerciseSeries, volume, weekStart, weeklyTotals } from '@/lib/stats';
 import { today } from '@/lib/use-data';
@@ -20,12 +21,10 @@ const compact = (v) => (v >= 10000 ? `${Math.round(v / 1000)}k` : v >= 1000 ? `$
 
 function Stat({ label, value }) {
   return (
-    <Card size="sm">
-      <CardContent>
-        <div className="text-2xl font-semibold tabular-nums">{value}</div>
-        <div className="text-[10px] tracking-widest text-muted-foreground uppercase">{label}</div>
-      </CardContent>
-    </Card>
+    <div>
+      <div className="font-mono text-3xl leading-none font-medium tabular-nums md:text-[42px]">{value}</div>
+      <div className="label">{label}</div>
+    </div>
   );
 }
 
@@ -40,18 +39,20 @@ export function Progress({ data }) {
   const workouts = sessions.filter((s) => doneCount(s));
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+    <div className="flex flex-col gap-10">
+      <PageHead label="Lifetime" title="Progress">
+      <div className="mt-6 grid grid-cols-2 gap-6 md:grid-cols-4 [&>:first-child]:text-accent-ink">
         <Stat label="Workouts" value={workouts.length} />
         <Stat label="This week" value={workouts.filter((s) => weekStart(s.date) === week).length} />
         <Stat label="Sets done" value={sessions.reduce((n, s) => n + doneCount(s), 0)} />
         <Stat label="Kg lifted" value={Math.round(sessions.reduce((n, s) => n + volume(s), 0)).toLocaleString()} />
       </div>
+      </PageHead>
 
       {trained.length === 0 ? (
-        <p className="text-xs text-muted-foreground">Complete some sets to see your progress charts.</p>
+        <p className="lede">Complete some sets to see your progress charts.</p>
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="grid items-start gap-x-6 gap-y-10 lg:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle>Exercise progress</CardTitle>

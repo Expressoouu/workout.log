@@ -15,7 +15,7 @@ export function LastLifts({ sessions, exerciseId, name, before }) {
         <Button variant="ghost" size="icon-xs" aria-label={`Last lifts: ${name}`}><ClockCounterClockwiseIcon /></Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64">
-        <div className="text-[10px] tracking-widest text-muted-foreground uppercase">Last lifted · {name}</div>
+        <div className="label">Last lifted · {name}</div>
         {history.length === 0 && <p className="text-xs text-muted-foreground">No completed sets yet.</p>}
         {history.map((h) => {
           const top = Math.max(...h.sets.map((s) => Number(s.weight) || 0));
@@ -23,11 +23,11 @@ export function LastLifts({ sessions, exerciseId, name, before }) {
             <div key={h.date} className="flex flex-col gap-1 border-t pt-2 first-of-type:border-t-0">
               <div className="flex justify-between text-xs">
                 <span className="font-medium">{fmtDate(h.date)}</span>
-                <span className="text-chart-1 tabular-nums">top {top} kg</span>
+                <span className="font-mono text-accent-ink tabular-nums">top {top} kg</span>
               </div>
               <div className="flex flex-wrap gap-1">
                 {h.sets.map((s, i) => (
-                  <span key={i} className="bg-muted px-1.5 py-0.5 text-[11px] tabular-nums">{s.reps}×{s.weight}</span>
+                  <span key={i} className="border px-1.5 py-0.5 font-mono text-[11px] tabular-nums">{s.reps}×{s.weight}</span>
                 ))}
               </div>
             </div>
